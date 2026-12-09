@@ -190,10 +190,10 @@ def fill_form(data: dict, cni_files=None) -> bytes:
     # ── Fusion overlay + page originale ──────────────────────────────────────
     c.save()
     packet.seek(0)
-    orig_page.merge_page(PdfReader(packet).pages[0])
-
+    # pypdf 7 : la page doit d'abord appartenir au writer avant la fusion
     writer = PdfWriter()
-    writer.add_page(orig_page)
+    page = writer.add_page(orig_page)
+    page.merge_page(PdfReader(packet).pages[0])
 
     # ── Ajout CNI / pièces jointes (multiples) ───────────────────────────────
     if cni_files:
