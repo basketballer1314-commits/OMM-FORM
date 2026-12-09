@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orange Money — Déplafonnement</title>
+<style>
+:root {
+  --orange: #FF6600;
+  --orange-dk: #D95500;
+  --orange-lt: #FFF3EA;
+  --orange-xlt: #FFF9F4;
+  --gray-50: #F8F8F7;
+  --gray-100: #F0EFEC;
+  --gray-200: #E2E1DC;
+  --gray-400: #9B9A94;
+  --gray-600: #5C5B57;
+  --gray-800: #2C2C2A;
+  --green: #1D9E75;
+  --green-lt: #E1F5EE;
+  --red: #E24B4A;
+  --red-lt: #FCEBEB;
+  --radius: 10px;
+  --radius-sm: 7px;
+  --shadow: 0 1px 3px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.07);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+  background: var(--gray-50);
+  color: var(--gray-800);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ── HEADER ── */
+.topbar {
+  background: var(--orange);
+  padding: 0 28px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  box-shadow: 0 2px 8px rgba(255,102,0,.35);
+}
+.logo { font-size: 22px; font-weight: 900; color: #fff; letter-spacing: -0.5px; }
+.logo-sub { font-size: 9px; color: rgba(255,255,255,.8); line-height: 1.3; margin-top: 1px; }
+.topbar-sep { width: 1px; height: 28px; background: rgba(255,255,255,.3); margin: 0 4px; }
+.topbar-title { color: rgba(255,255,255,.95); font-size: 13px; font-weight: 600; }
+.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.badge {
+  background: rgba(255,255,255,.18);
+  border: 1px solid rgba(255,255,255,.3);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+
+/* ── LAYOUT ── */
+.page { max-width: 860px; margin: 0 auto; padding: 28px 20px 60px; }
+
+/* ── PROGRESS ── */
+.progress-bar {
+  display: flex;
+  gap: 0;
+  background: #fff;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius);
+  padding: 0;
+  overflow: hidden;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow);
+}
+.step {
+  flex: 1;
+  padding: 10px 8px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--gray-400);
+  cursor: pointer;
+  border-right: 1px solid var(--gray-200);
+  transition: all .2s;
+  position: relative;
+}
+.step:last-child { border-right: none; }
+.step .step-num {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 20px; height: 20px; border-radius: 50%;
+  background: var(--gray-200); color: var(--gray-400);
+  font-size: 10px; font-weight: 700; margin-right: 5px;
+}
+.step.active { color: var(--orange); background: var(--orange-xlt); }
+.step.active .step-num { background: var(--orange); color: #fff; }
+.step.done { color: var(--green); }
+.step.done .step-num { background: var(--green); color: #fff; }
+
+/* ── CARD ── */
+.card {
+  background: #fff;
+  border-radius: var(--radius);
+  border: 1px solid var(--gray-200);
+  padding: 24px 26px;
+  margin-bottom: 18px;
+  box-shadow: var(--shadow);
+  display: none;
+}
+.card.active { display: block; }
+
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 22px;
+  padding-bottom: 14px;
+  border-bottom: 2px solid var(--orange);
+}
+.card-icon {
+  width: 32px; height: 32px;
+  background: var(--orange); border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.card-icon svg { width: 16px; height: 16px; stroke: #fff; fill: none; stroke-width: 2; }
+.card-title { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .6px; color: var(--orange); }
+.card-sub { font-size: 11px; color: var(--gray-400); margin-top: 1px; }
+
+/* ── FORM FIELDS ── */
+.row { display: flex; gap: 14px; margin-bottom: 16px; flex-wrap: wrap; }
+.fg { flex: 1; min-width: 190px; }
+.fg.full { flex: 0 0 100%; min-width: 0; }
+.fg.w2 { flex: 2; min-width: 240px; }
+
+.field-label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--gray-600);
+  margin-bottom: 5px;
+  letter-spacing: .2px;
+}
+.field-label .req { color: var(--orange); }
+.field-label .opt { font-weight: 400; color: var(--gray-400); font-style: italic; font-size: 10.5px; }
+
+input[type=text],
+input[type=email],
+input[type=date],
+select {
+  width: 100%;
+  height: 38px;
+  padding: 0 12px;
+  border: 1.5px solid var(--gray-200);
+  border-radius: var(--radius-sm);
+  font-size: 13.5px;
+  font-family: inherit;
+  color: var(--gray-800);
+  background: #fff;
+  transition: border-color .15s, box-shadow .15s;
+  -webkit-appearance: none;
+}
+input:focus, select:focus {
+  outline: none;
+  border-color: var(--orange);
+  box-shadow: 0 0 0 3px rgba(255,102,0,.12);
+}
+input.error { border-color: var(--red); box-shadow: 0 0 0 3px rgba(226,75,74,.1); }
+input::placeholder { color: var(--gray-400); font-size: 12.5px; }
+
+/* ── RADIO PILLS ── */
+.pill-group { display: flex; gap: 8px; flex-wrap: wrap; }
+.pill {
+  display: flex; align-items: center; gap: 7px;
+  padding: 7px 14px;
+  border: 1.5px solid var(--gray-200);
+  border-radius: 30px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--gray-600);
+  transition: all .15s;
+  user-select: none;
+}
+.pill input { display: none; }
+.pill:hover { border-color: var(--orange); color: var(--orange); }
+.pill.active { border-color: var(--orange); background: var(--orange-lt); color: var(--orange); font-weight: 700; }
+.pill .dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  border: 2px solid currentColor;
+  flex-shrink: 0;
+}
+.pill.active .dot { background: var(--orange); border-color: var(--orange); }
+
+/* OUI/NON special */
+.yn-group { display: flex; gap: 10px; }
+.yn {
+  flex: 1; max-width: 100px;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 9px 16px;
+  border: 1.5px solid var(--gray-200);
+  border-radius: var(--radius-sm);
+  cursor: pointer; font-size: 13px; font-weight: 600;
+  color: var(--gray-600);
+  transition: all .15s;
+  user-select: none;
+}
+.yn input { display: none; }
+.yn.oui.active { border-color: var(--green); background: var(--green-lt); color: var(--green); }
+.yn.non.active { border-color: var(--red); background: var(--red-lt); color: var(--red); }
+.yn:hover { border-color: var(--gray-400); }
+
+/* ── NOTE / LEGAL ── */
+.note {
+  background: var(--orange-xlt);
+  border-left: 3px solid var(--orange);
+  padding: 10px 14px;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-size: 11.5px;
+  color: var(--gray-600);
+  line-height: 1.6;
+  margin: 12px 0;
+}
+.legal-box {
+  background: var(--gray-50);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  font-size: 12px;
+  color: var(--gray-600);
+  line-height: 1.7;
+  font-style: italic;
+  margin-bottom: 18px;
+}
+
+/* ── NAV BUTTONS ── */
+.nav-row {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+  justify-content: flex-end;
+}
+.btn-prev, .btn-next, .btn-submit {
+  height: 40px;
+  padding: 0 22px;
+  border-radius: var(--radius-sm);
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all .15s;
+  display: flex; align-items: center; gap: 8px;
+  border: none;
+}
+.btn-prev {
+  background: #fff;
+  border: 1.5px solid var(--gray-200);
+  color: var(--gray-600);
+}
+.btn-prev:hover { border-color: var(--gray-400); color: var(--gray-800); }
+.btn-next {
+  background: var(--orange);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(255,102,0,.3);
+}
+.btn-next:hover { background: var(--orange-dk); box-shadow: 0 4px 12px rgba(255,102,0,.4); transform: translateY(-1px); }
+.btn-submit {
+  background: linear-gradient(135deg, var(--orange), var(--orange-dk));
+  color: #fff;
+  box-shadow: 0 3px 12px rgba(255,102,0,.4);
+  padding: 0 28px;
+}
+.btn-submit:hover { transform: translateY(-1px); box-shadow: 0 5px 18px rgba(255,102,0,.45); }
+.btn-submit:disabled { background: var(--gray-200); color: var(--gray-400); box-shadow: none; cursor: not-allowed; transform: none; }
+
+/* ── VALIDATION MSG ── */
+.field-err { font-size: 11px; color: var(--red); margin-top: 4px; display: none; }
+.field-err.show { display: block; }
+
+/* ── TOAST ── */
+#toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: var(--gray-800);
+  color: #fff;
+  padding: 12px 24px;
+  border-radius: 30px;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0;
+  transition: all .3s;
+  z-index: 999;
+  white-space: nowrap;
+  max-width: 90vw;
+}
+#toast.show {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+}
+#toast.success { background: var(--green); }
+#toast.error { background: var(--red); }
+
+/* ── LOADING OVERLAY ── */
+#loader {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(255,255,255,.75);
+  z-index: 500;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 14px;
+}
+#loader.show { display: flex; }
+.spinner {
+  width: 44px; height: 44px;
+  border: 3px solid var(--gray-200);
+  border-top-color: var(--orange);
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loader-text { font-size: 13px; font-weight: 600; color: var(--gray-600); }
+
+/* ── SUCCESS PANEL ── */
+#success-panel {
+  display: none;
+  text-align: center;
+  padding: 48px 32px;
+  background: #fff;
+  border-radius: var(--radius);
+  border: 1px solid var(--gray-200);
+  box-shadow: var(--shadow);
+}
+#success-panel .check-circle {
+  width: 64px; height: 64px; border-radius: 50%;
+  background: var(--green-lt); border: 2px solid var(--green);
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 20px;
+}
+#success-panel .check-circle svg { width: 28px; height: 28px; stroke: var(--green); fill: none; stroke-width: 2.5; }
+#success-panel h2 { font-size: 20px; font-weight: 800; color: var(--gray-800); margin-bottom: 8px; }
+#success-panel p { font-size: 13.5px; color: var(--gray-600); margin-bottom: 28px; line-height: 1.6; }
+.btn-new {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 24px;
+  background: var(--orange); color: #fff;
+  border: none; border-radius: var(--radius-sm);
+  font-size: 14px; font-weight: 700; cursor: pointer;
+  box-shadow: 0 3px 10px rgba(255,102,0,.35);
+}
+
+/* ── REF ── */
+.ref { font-size: 9.5px; color: var(--gray-400); text-align: right; margin-top: 6px; }
+
+/* ── MODE CHOOSER ── */
+#screen-mode { animation: fadeIn .3s ease; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
+.mode-title { text-align:center; font-size:18px; font-weight:900; color:var(--gray-800); margin-bottom:6px; letter-spacing:-.3px; }
+.mode-sub   { text-align:center; font-size:12.5px; color:var(--gray-400); margin-bottom:24px; }
+.mode-cards { display:flex; gap:14px; margin-bottom:22px; }
+.mode-card  { flex:1; border:2px solid var(--gray-200); border-radius:14px; padding:20px 16px; cursor:pointer; transition:border-color .18s,box-shadow .18s,transform .12s; background:#fff; text-align:center; user-select:none; }
+.mode-card:hover { border-color:var(--orange); box-shadow:0 4px 18px rgba(255,102,0,.12); transform:translateY(-2px); }
+.mode-card.selected { border-color:var(--orange); background:var(--orange-xlt); box-shadow:0 4px 18px rgba(255,102,0,.15); }
+.mode-card-icon { width:52px;height:52px;border-radius:14px;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:24px;background:var(--orange-lt); }
+.mode-card h3 { font-size:14px; font-weight:800; color:var(--gray-800); margin-bottom:4px; }
+.mode-card p  { font-size:11.5px; color:var(--gray-400); line-height:1.4; }
+
+#ocr-zone { border:2px dashed var(--gray-200); border-radius:var(--radius-sm); padding:18px; background:#fafafa; transition:border-color .15s; }
+#ocr-zone.drag { border-color:var(--orange); background:var(--orange-xlt); }
+#ocr-file-list { margin-top:8px; display:flex; flex-direction:column; gap:4px; }
+#ocr-file-list li { font-size:12px; color:var(--gray-600); background:#fff; border:1px solid var(--gray-200); border-radius:5px; padding:5px 10px; }
+.ocr-result-row { display:flex; align-items:center; gap:8px; background:var(--green-lt); border:1px solid var(--green); border-radius:8px; padding:10px 14px; margin-bottom:14px; font-size:13px; color:#145c44; font-weight:600; }
+.phone-prompt { background:var(--orange-lt); border:1px solid rgba(255,102,0,.2); border-radius:10px; padding:16px; margin-top:16px; }
+.phone-prompt label { font-size:12px; font-weight:700; color:var(--gray-600); display:block; margin-bottom:6px; }
+.phone-row { display:flex; gap:10px; }
+.phone-row input { flex:1; height:40px; border:1.5px solid var(--gray-200); border-radius:8px; padding:0 12px; font-size:14px; font-weight:600; }
+.phone-row input:focus { outline:none; border-color:var(--orange); }
+
+@media(max-width:600px){
+  .mode-cards { flex-direction:column; gap:10px; }
+  .mode-card { padding:16px; }
+}
+
+/* ── RESPONSIVE ── */
+html, body { overflow-x: hidden; max-width: 100%; }
+img, svg, canvas, video { max-width: 100%; height: auto; }
+input, select, textarea { max-width: 100%; }
+
+@media(max-width: 768px) {
+  .topbar {
+    padding: 0 12px;
+    height: auto;
+    min-height: 56px;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+  .topbar-title, .topbar-sep { display: none; }
+  .topbar-right { margin-left: auto; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .topbar-right a { padding: 8px 10px !important; font-size: 11px !important; }
+  .topbar-right a svg { width: 12px !important; height: 12px !important; }
+  .logo { font-size: 18px; }
+  .logo-sub { font-size: 8px; }
+  .badge { font-size: 10px; padding: 3px 8px; }
+
+  .page { padding: 16px 12px 40px; }
+  .card { padding: 16px 14px; }
+  .card-header { gap: 8px; margin-bottom: 16px; padding-bottom: 10px; }
+  .card-title { font-size: 12px; }
+  .card-sub { font-size: 10px; }
+
+  .row { gap: 10px; margin-bottom: 12px; }
+  .fg, .fg.w2, .fg.full { flex: 0 0 100%; min-width: 0; }
+
+  .progress-bar { flex-wrap: wrap; }
+  .step { flex: 1 1 50%; padding: 8px 4px; font-size: 10px; border-bottom: 1px solid var(--gray-200); }
+  .step .step-label { display: none; }
+  .step .step-num { width: 18px; height: 18px; font-size: 9px; margin-right: 3px; }
+
+  .nav-row { flex-direction: column-reverse; gap: 8px; }
+  .btn-prev, .btn-next, .btn-submit { width: 100%; justify-content: center; }
+}
+
+@media(max-width: 400px) {
+  .topbar { padding: 6px 8px; }
+  .logo { font-size: 16px; }
+  .topbar-right a span, .topbar-right a { font-size: 10px !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="topbar">
+  <img src="{{ url_for('static', filename='om_logo.png') }}" alt="Orange Money" style="height:38px;width:auto;background:#fff;padding:3px 6px;border-radius:6px;">
+  <div>
+    <div class="logo">orange</div>
+    <div class="logo-sub">Finances Mobiles Sénégal</div>
+  </div>
+  <div class="topbar-sep"></div>
+  <div class="topbar-title">Formulaire de Souscription Orange Money</div>
+  <div class="topbar-right">
+    <a href="{{ url_for('home') }}" class="badge" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px;">
+      <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      Accueil
+    </a>
+    <a href="{{ url_for('admin_dashboard') }}" style="text-decoration:none;display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#1a1a1a,#2d2d2d);color:#fff;padding:10px 18px;border-radius:12px;font-size:13px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;box-shadow:0 4px 14px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);transition:transform .12s,box-shadow .18s;" onmouseover="this.style.transform='translateY(-1px)';this.style.boxShadow='0 6px 18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.18)';" onmouseout="this.style.transform='translateY(0)';this.style.boxShadow='0 4px 14px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12)';">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF6600" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Espace Administrateur
+    </a>
+
+    <a href="{{ url_for('change_password') }}" title="Modifier mon mot de passe" class="badge" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px;">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      Mot de passe
+    </a>
+
+    <!-- Cadre nominatif -->
+    <div style="display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid rgba(255,255,255,.55);border-radius:12px;padding:6px 12px 6px 8px;box-shadow:0 4px 14px rgba(0,0,0,.18);">
+      <div style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#FF6600,#D95500);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;box-shadow:0 2px 6px rgba(255,102,0,.45);">
+        {{ (user['full_name'] or user['username'])[0]|upper }}
+      </div>
+      <div style="display:flex;flex-direction:column;line-height:1.15;">
+        <span style="font-size:13px;font-weight:800;color:#2C2C2A;letter-spacing:.2px;">{{ user['full_name'] or user['username'] }}</span>
+        <span style="font-size:10px;font-weight:700;color:{{ '#FF6600' if user['role']=='admin' else '#5C5B57' }};letter-spacing:.6px;text-transform:uppercase;">
+          {{ 'Administrateur' if user['role']=='admin' else 'Agent DEC' }}
+        </span>
+      </div>
+    </div>
+
+    <a href="{{ url_for('logout') }}" class="badge" style="text-decoration:none;">Déconnexion</a>
+  </div>
+</div>
+
+<div class="page">
+
+  <!-- ═══ ÉCRAN 0 : CHOIX DU MODE ═══════════════════════════════════════════ -->
+  <div id="screen-mode">
+    <div class="card active" style="max-width:560px;margin:0 auto;">
+
+      <p class="mode-title">Comment souhaitez-vous saisir les informations ?</p>
+      <p class="mode-sub">Choisissez le mode de saisie pour ce formulaire</p>
+
+      <div class="mode-cards">
+        <div class="mode-card selected" id="mc-manual" onclick="selectMode('manual')">
+          <div class="mode-card-icon">✏️</div>
+          <h3>Saisie Manuelle</h3>
+          <p>Remplissez les champs un par un comme d'habitude</p>
+        </div>
+        <div class="mode-card" id="mc-ocr" onclick="selectMode('ocr')">
+          <div class="mode-card-icon">🪪</div>
+          <h3>Scan CNI / Passeport</h3>
+          <p>Uploadez la photo de la pièce d'identité — le formulaire se remplit automatiquement</p>
+        </div>
+      </div>
+
+      <!-- Zone upload OCR (cachée par défaut) -->
+      <div id="ocr-upload-zone" style="display:none;margin-bottom:16px;">
+        <div id="ocr-zone"
+             ondragover="event.preventDefault();this.classList.add('drag')"
+             ondragleave="this.classList.remove('drag')"
+             ondrop="onOcrDrop(event)">
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+            <svg width="22" height="22" fill="none" stroke="var(--gray-400)" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span id="ocr-label-txt" style="font-size:13px;color:var(--gray-400);">Cliquez ou glissez la CNI / le passeport (recto + verso)</span>
+            <input type="file" id="ocr-file-input" accept="image/jpeg,image/png,image/jpg,application/pdf" multiple style="display:none" onchange="onOcrFileChange(this)">
+          </label>
+          <ul id="ocr-file-list"></ul>
+        </div>
+        <div id="ocr-result" style="display:none;" class="ocr-result-row">
+          <svg width="18" height="18" fill="none" stroke="var(--green)" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          <span id="ocr-result-txt">Informations extraites avec succès</span>
+          <button type="button" onclick="resetOcr()" style="margin-left:auto;font-size:11px;color:var(--gray-400);background:none;border:1px solid var(--gray-200);border-radius:5px;padding:3px 10px;cursor:pointer;">Changer</button>
+        </div>
+      </div>
+
+      <!-- Numéro de téléphone (demandé ici, pre-remplit step 1) -->
+      <div class="phone-prompt">
+        <label>📱 Numéro de téléphone du client</label>
+        <div class="phone-row">
+          <input type="tel" id="phone-client" placeholder="Ex : 771234567" maxlength="9"
+                 oninput="this.value=this.value.replace(/\D/g,'')">
+        </div>
+      </div>
+
+      <div style="margin-top:20px;text-align:center;">
+        <button id="btn-start-form" class="btn-next" style="width:100%;justify-content:center;" onclick="startForm()">
+          Commencer le formulaire
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ FORMULAIRE (masqué jusqu'au choix du mode) ════════════════════════ -->
+  <div id="screen-form" style="display:none;">
+
+  <!-- PROGRESS -->
+  <div class="progress-bar" id="progress">
+    <div class="step active" onclick="goStep(1)" id="step-1">
+      <span class="step-num">1</span><span class="step-label">Client</span>
+    </div>
+    <div class="step" onclick="goStep(2)" id="step-2">
+      <span class="step-num">2</span><span class="step-label">Identité</span>
+    </div>
+    <div class="step" onclick="goStep(3)" id="step-3">
+      <span class="step-num">3</span><span class="step-label">Contacts</span>
+    </div>
+    <div class="step" onclick="goStep(4)" id="step-4">
+      <span class="step-num">4</span><span class="step-label">Déclaration</span>
+    </div>
+  </div>
+
+  <!-- ÉTAPE 1 : INFORMATIONS CLIENT -->
+  <div class="card active" id="card-1">
+    <div class="card-header">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </div>
+      <div>
+        <div class="card-title">Informations Client</div>
+        <div class="card-sub">Étape 1 sur 4</div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="fg full">
+        <label class="field-label" for="prenom_nom">Prénom et Nom</label>
+        <input type="text" id="prenom_nom" placeholder="Ex : Ibrahima DIENG" autocomplete="name">
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="fg">
+        <label class="field-label" for="date_naissance">Date de Naissance</label>
+        <input type="date" id="date_naissance">
+      </div>
+      <div class="fg">
+        <label class="field-label" for="lieu_naissance">Lieu de Naissance</label>
+        <input type="text" id="lieu_naissance" placeholder="Ex : Dakar">
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="fg w2">
+        <label class="field-label" for="adresse">Adresse</label>
+        <input type="text" id="adresse" placeholder="Ex : Rue 10, Médina">
+      </div>
+      <div class="fg">
+        <label class="field-label" for="ville">Ville</label>
+        <input type="text" id="ville" placeholder="Ex : Dakar">
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="fg">
+        <label class="field-label" for="profession">Profession</label>
+        <input type="text" id="profession" placeholder="Ex : Commerçant">
+      </div>
+      <div class="fg">
+        <label class="field-label" for="email">E-mail</label>
+        <input type="email" id="email" placeholder="exemple@email.com">
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="fg">
+        <label class="field-label" for="telephone_domicile">Téléphone Domicile</label>
+        <input type="text" id="telephone_domicile" placeholder="Ex : 338001234" maxlength="9">
+      </div>
+      <div class="fg">
+        <label class="field-label" for="numero_orange_money">Numéro Orange Money</label>
+        <input type="text" id="numero_orange_money" placeholder="Ex : 771234567" maxlength="9">
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn-next" onclick="nextStep(1)">
+        Suivant
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ÉTAPE 2 : PIÈCE D'IDENTITÉ -->
+  <div class="card" id="card-2">
+    <div class="card-header">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 15h.01M7 12h.01M7 9h.01M11 9h6M11 12h6M11 15h4"/></svg>
+      </div>
+      <div>
+        <div class="card-title">Pièce d'Identité</div>
+        <div class="card-sub">Étape 2 sur 4</div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="fg full">
+        <label class="field-label">Type de pièce produite</label>
+        <div class="pill-group" id="pill-piece">
+          <label class="pill active" data-val="cni">
+            <input type="radio" name="piece" value="cni" checked>
+            <span class="dot"></span> Carte Nationale d'Identité
+          </label>
+          <label class="pill" data-val="passeport">
+            <input type="radio" name="piece" value="passeport">
+            <span class="dot"></span> Passeport
+          </label>
+          <label class="pill" data-val="autre">
+            <input type="radio" name="piece" value="autre">
+            <span class="dot"></span> Autre
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="row" id="autre-row" style="display:none">
+      <div class="fg full">
+        <label class="field-label" for="piece_autre">Préciser le type de pièce</label>
+        <input type="text" id="piece_autre" placeholder="Type de document...">
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="fg full">
+        <label class="field-label" for="numero_piece">Numéro de pièce d'identité</label>
+        <input type="text" id="numero_piece" placeholder="Ex : 1 234 5678 1234567">
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="fg">
+        <label class="field-label" for="date_delivrance">Date de délivrance</label>
+        <input type="date" id="date_delivrance">
+      </div>
+      <div class="fg">
+        <label class="field-label" for="date_expiration">Date d'expiration</label>
+        <input type="date" id="date_expiration">
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn-prev" onclick="prevStep(2)">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+        Précédent
+      </button>
+      <button class="btn-next" onclick="nextStep(2)">
+        Suivant
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ÉTAPE 3 : REPRÉSENTANT & CONTACTS -->
+  <div class="card" id="card-3">
+    <div class="card-header">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.4 2 2 0 0 1 3.59 1.22h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.96a16 16 0 0 0 6.18 6.18l.95-.95a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21.73 16.92z"/></svg>
+      </div>
+      <div>
+        <div class="card-title">Représentant &amp; Contacts</div>
+        <div class="card-sub">Étape 3 sur 4</div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="fg full">
+        <label class="field-label" for="representant">Nom et qualité du représentant</label>
+        <input type="text" id="representant" placeholder="Laisser vide si non applicable">
+      </div>
+    </div>
+
+    <div class="note">(*) En cas de mandat, le mandataire doit fournir l'original de la procuration et les copies légalisées de sa pièce d'identité et de la pièce d'identité du mandant.</div>
+
+    <div class="row">
+      <div class="fg full">
+        <label class="field-label" for="contact_urgence">Personne à contacter en cas d'urgence</label>
+        <input type="text" id="contact_urgence" placeholder="Ex : Fatou DIALLO (Épouse)">
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="fg">
+        <label class="field-label" for="tel_contact">Téléphone du contact d'urgence</label>
+        <input type="text" id="tel_contact" placeholder="Ex : 775551234">
+      </div>
+    </div>
+
+    <div style="border-top: 1px solid var(--gray-200); padding-top: 20px; margin-top: 8px;">
+
+      <div class="row">
+        <div class="fg full">
+          <label class="field-label">Souhaitez-vous recevoir des prospections commerciales d'OFMS ?</label>
+          <div class="yn-group" id="yn-ofms">
+            <label class="yn oui"><input type="radio" name="pro_ofms" value="Oui"> Oui</label>
+            <label class="yn non"><input type="radio" name="pro_ofms" value="Non"> Non</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="fg full">
+          <label class="field-label">Souhaitez-vous recevoir des prospections commerciales des Partenaires d'OFMS ?</label>
+          <div class="yn-group" id="yn-part">
+            <label class="yn oui"><input type="radio" name="pro_part" value="Oui"> Oui</label>
+            <label class="yn non"><input type="radio" name="pro_part" value="Non"> Non</label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn-prev" onclick="prevStep(3)">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+        Précédent
+      </button>
+      <button class="btn-next" onclick="nextStep(3)">
+        Suivant
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ÉTAPE 4 : DÉCLARATION & GÉNÉRATION -->
+  <div class="card" id="card-4">
+    <div class="card-header">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      </div>
+      <div>
+        <div class="card-title">Déclaration &amp; Génération</div>
+        <div class="card-sub">Étape 4 sur 4</div>
+      </div>
+    </div>
+
+    <div class="legal-box">
+      Par la signature du présent formulaire, je reconnais avoir pris connaissance et accepté le contenu de l'offre Orange Money ainsi que les Conditions de Fourniture du Service Orange Money. Je m'engage par conséquent à répondre à toute sollicitation d'OFMS. Je garantis en outre la sincérité des déclarations faites sur ce formulaire et m'engage à informer OFMS de toute modification ultérieure.
+    </div>
+
+    <div class="row">
+      <div class="fg">
+        <label class="field-label" for="fait_a">Fait à</label>
+        <input type="text" id="fait_a" value="Dakar" placeholder="Ex : Dakar">
+      </div>
+      <div class="fg">
+        <label class="field-label" for="fait_le">Le</label>
+        <input type="date" id="fait_le">
+      </div>
+    </div>
+
+    <div class="ref">OFMS/DC/713/2022/V6/DRJ/DAPS/PS/bt</div>
+
+    <!-- SIGNATURE CLIENT -->
+    <div style="margin-top: 22px; border-top: 1px solid var(--gray-200); padding-top: 20px;">
+      <label class="field-label" style="margin-bottom: 8px;">Signature du client</label>
+      <p style="font-size:11px;color:var(--gray-400);margin-bottom:10px;">Dessinez la signature ci-dessous. Si vous ne signez pas, une signature par défaut sera apposée automatiquement.</p>
+      <div id="sig-wrap" style="position:relative;border:1.5px solid var(--gray-200);border-radius:var(--radius-sm);background:#fff;overflow:hidden;">
+        <canvas id="sig-canvas" style="display:block;width:100%;height:150px;cursor:crosshair;touch-action:none;"></canvas>
+        <div id="sig-hint" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;pointer-events:none;user-select:none;">
+          <svg width="26" height="26" fill="none" stroke="var(--gray-200)" stroke-width="1.5" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          <span style="font-size:12px;color:var(--gray-400);">Tracez votre signature ici</span>
+        </div>
+        <button type="button" id="sig-clear-btn" onclick="clearSig()" style="display:none;position:absolute;top:8px;right:8px;padding:4px 10px;font-size:11px;font-weight:600;border:1px solid var(--gray-200);border-radius:5px;background:#fff;color:var(--gray-400);cursor:pointer;">Effacer</button>
+      </div>
+    </div>
+
+    <!-- UPLOAD CNI / pièces jointes (multiples) -->
+    <div id="cni-upload-section" style="margin-top: 22px;">
+      <label class="field-label" style="margin-bottom: 8px;">
+        Pièces d'identité &amp; documents — <span style="font-weight:400;color:var(--gray-400)">plusieurs fichiers acceptés (JPG, PNG, PDF)</span>
+      </label>
+      <label id="cni-label" style="display:flex;align-items:center;gap:10px;padding:12px 16px;border:1.5px dashed var(--gray-200);border-radius:var(--radius-sm);cursor:pointer;transition:border-color .15s;background:#fafafa;">
+        <svg width="20" height="20" fill="none" stroke="var(--gray-400)" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <span id="cni-label-text" style="font-size:13px;color:var(--gray-400);">Cliquez pour choisir un ou plusieurs fichiers</span>
+        <input type="file" id="cni-file" accept="image/jpeg,image/png,image/jpg,application/pdf" multiple style="display:none" onchange="onCniChange(this)">
+      </label>
+      <ul id="cni-list" style="margin-top:8px;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;"></ul>
+      <button type="button" id="cni-clear" onclick="clearCni()" style="display:none;margin-top:6px;font-size:12px;color:var(--gray-400);background:none;border:1px solid var(--gray-200);border-radius:5px;padding:4px 12px;cursor:pointer;">✕ Retirer tous les fichiers</button>
+    </div>
+
+    <div class="nav-row" style="margin-top: 24px;">
+      <button class="btn-prev" onclick="prevStep(4)">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+        Précédent
+      </button>
+      <button class="btn-submit" id="btn-submit" onclick="submitForm()">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/></svg>
+        Générer le PDF
+      </button>
+    </div>
+  </div>
+
+  <!-- SUCCESS -->
+  <div id="success-panel">
+    <div class="check-circle">
+      <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <h2>PDF généré avec succès !</h2>
+    <p>Le formulaire a été téléchargé sur votre appareil.<br>Vous pouvez maintenant l'uploader sur la plateforme.</p>
+    <button class="btn-new" onclick="newForm()">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Nouveau formulaire
+    </button>
+  </div>
+
+  </div><!-- /screen-form -->
+
+</div><!-- /page -->
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="spinner"></div>
+  <div class="loader-text">Génération du formulaire...</div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+var currentStep = 1;
+
+// ── Helpers ──
+function v(id) { return (document.getElementById(id).value || '').trim(); }
+function fmtDate(d) {
+  if (!d) return '';
+  var p = d.split('-');
+  return p.length === 3 ? p[2] + p[1] + p[0] : '';
+}
+function fmtDateFr(raw) {
+  if (!raw || raw.length < 8) return raw || '';
+  return raw.slice(0,2) + '/' + raw.slice(2,4) + '/' + raw.slice(4);
+}
+function radio(name) {
+  var el = document.querySelector('input[name="' + name + '"]:checked');
+  return el ? el.value : '';
+}
+function showErr(id, msg) {
+  var el = document.getElementById('err-' + id);
+  if (el) { el.textContent = msg || 'Ce champ est requis'; el.classList.add('show'); }
+  var inp = document.getElementById(id);
+  if (inp) inp.classList.add('error');
+}
+function clearErr(id) {
+  var el = document.getElementById('err-' + id);
+  if (el) el.classList.remove('show');
+  var inp = document.getElementById(id);
+  if (inp) inp.classList.remove('error');
+}
+function toast(msg, type) {
+  var el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'show ' + (type || '');
+  setTimeout(function() { el.className = ''; }, 3500);
+}
+
+// ── Pill radio ──
+document.querySelectorAll('.pill-group').forEach(function(grp) {
+  grp.querySelectorAll('.pill').forEach(function(pill) {
+    pill.addEventListener('click', function() {
+      grp.querySelectorAll('.pill').forEach(function(p) { p.classList.remove('active'); });
+      pill.classList.add('active');
+      pill.querySelector('input').checked = true;
+      if (pill.dataset.val === 'autre') {
+        document.getElementById('autre-row').style.display = 'flex';
+      } else {
+        document.getElementById('autre-row').style.display = 'none';
+      }
+    });
+  });
+});
+
+// ── Oui/Non ──
+document.querySelectorAll('.yn').forEach(function(yn) {
+  yn.addEventListener('click', function() {
+    var grp = yn.closest('.yn-group');
+    grp.querySelectorAll('.yn').forEach(function(y) { y.classList.remove('active'); });
+    yn.classList.add('active');
+    yn.querySelector('input').checked = true;
+    var name = yn.querySelector('input').name;
+    clearErr('pro_ofms'); clearErr('pro_part');
+  });
+});
+
+// Clear errors on input
+document.querySelectorAll('input').forEach(function(inp) {
+  inp.addEventListener('input', function() { clearErr(inp.id); });
+});
+
+function validateStep(step) {
+  return true;
+}
+
+// ── Step navigation ──
+function showStep(n) {
+  for (var i = 1; i <= 4; i++) {
+    var card = document.getElementById('card-' + i);
+    var step = document.getElementById('step-' + i);
+    if (card) card.classList.toggle('active', i === n);
+    if (step) {
+      step.classList.remove('active', 'done');
+      if (i === n) step.classList.add('active');
+      else if (i < n) step.classList.add('done');
+    }
+  }
+  currentStep = n;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function nextStep(current) {
+  showStep(current + 1);
+}
+function prevStep(current) { showStep(current - 1); }
+function goStep(n) { if (n < currentStep) showStep(n); }
+
+// ── CNI upload (multi) ──
+function onCniChange(input) {
+  var files = input.files;
+  var ul = document.getElementById('cni-list');
+  ul.innerHTML = '';
+  if (!files || !files.length) { clearCni(); return; }
+  for (var i = 0; i < files.length; i++) {
+    var li = document.createElement('li');
+    li.style.cssText = 'font-size:12px;color:var(--gray-600);background:#fff;border:1px solid var(--gray-200);border-radius:5px;padding:5px 10px;';
+    li.textContent = '📎 ' + files[i].name + '  (' + Math.round(files[i].size/1024) + ' Ko)';
+    ul.appendChild(li);
+  }
+  document.getElementById('cni-label-text').textContent = files.length + ' fichier(s) sélectionné(s)';
+  document.getElementById('cni-label-text').style.color = 'var(--gray-800)';
+  document.getElementById('cni-label').style.borderColor = 'var(--orange)';
+  document.getElementById('cni-clear').style.display = '';
+  return;
+  var f = input.files[0];
+  if (!f) return;
+  var txt = document.getElementById('cni-label-text');
+  txt.textContent = f.name;
+  txt.style.color = 'var(--gray-800)';
+  document.getElementById('cni-label').style.borderColor = 'var(--orange)';
+  document.getElementById('cni-clear').style.display = '';
+}
+function clearCni() {
+  document.getElementById('cni-file').value = '';
+  document.getElementById('cni-list').innerHTML = '';
+  document.getElementById('cni-label-text').textContent = 'Cliquez pour choisir un ou plusieurs fichiers';
+  document.getElementById('cni-label-text').style.color = 'var(--gray-400)';
+  document.getElementById('cni-label').style.borderColor = 'var(--gray-200)';
+  document.getElementById('cni-clear').style.display = 'none';
+}
+
+// ── Submit ──
+async function submitForm() {
+  var btn = document.getElementById('btn-submit');
+  btn.disabled = true;
+  document.getElementById('loader').classList.add('show');
+
+  var nom = v('prenom_nom');
+  var data = {
+    prenom_nom: nom,
+    date_naissance: fmtDate(v('date_naissance')),
+    lieu_naissance: v('lieu_naissance'),
+    adresse: v('adresse'),
+    ville: v('ville'),
+    profession: v('profession'),
+    email: v('email'),
+    telephone_domicile: v('telephone_domicile'),
+    numero_orange_money: v('numero_orange_money'),
+    piece_identite: radio('piece') || 'cni',
+    piece_autre: v('piece_autre'),
+    numero_piece: v('numero_piece'),
+    date_delivrance: fmtDate(v('date_delivrance')),
+    date_expiration: fmtDate(v('date_expiration')),
+    representant: v('representant'),
+    contact_urgence: v('contact_urgence'),
+    tel_contact: v('tel_contact'),
+    prospection_ofms: radio('pro_ofms'),
+    prospection_partenaires: radio('pro_part'),
+    fait_a: v('fait_a') || 'Dakar',
+    fait_le: fmtDateFr(fmtDate(v('fait_le'))),
+    signature: getSigData()
+  };
+
+  // Construire FormData pour envoyer JSON + fichier CNI
+  var fd = new FormData();
+  fd.append('data', JSON.stringify(data));
+  if (window.ocrMode && window.ocrFiles && window.ocrFiles.length) {
+    // En mode OCR, envoyer les fichiers scannés
+    window.ocrFiles.forEach(function(f, i) { fd.append('cni', f); });
+  } else {
+    var cniInput = document.getElementById('cni-file');
+    if (cniInput && cniInput.files && cniInput.files.length) {
+      for (var i = 0; i < cniInput.files.length; i++) {
+        fd.append('cni', cniInput.files[i]);
+      }
+    }
+  }
+
+  try {
+    var resp = await fetch('/generate', { method: 'POST', body: fd });
+    if (!resp.ok) {
+      var e = await resp.json().catch(function() { return {}; });
+      throw new Error(e.error || resp.statusText);
+    }
+    var blob = await resp.blob();
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'formulaire_OM_' + (nom || 'client').replace(/\s+/g, '_') + '.pdf';
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    document.getElementById('progress').style.display = 'none';
+    for (var i = 1; i <= 4; i++) {
+      var c = document.getElementById('card-' + i);
+      if (c) c.style.display = 'none';
+    }
+    document.getElementById('success-panel').style.display = 'block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  } catch (e) {
+    toast('Erreur : ' + e.message, 'error');
+    btn.disabled = false;
+  } finally {
+    document.getElementById('loader').classList.remove('show');
+  }
+}
+
+// ── New form ──
+function newForm() {
+  document.querySelectorAll('input[type=text], input[type=email], input[type=date]')
+    .forEach(function(el) { el.value = ''; });
+  document.querySelectorAll('input[type=radio]').forEach(function(el) { el.checked = false; });
+  document.querySelector('input[name="piece"][value="cni"]').checked = true;
+  document.querySelectorAll('.pill').forEach(function(p) { p.classList.remove('active'); });
+  document.querySelector('.pill[data-val="cni"]').classList.add('active');
+  document.querySelectorAll('.yn').forEach(function(y) { y.classList.remove('active'); });
+  document.getElementById('autre-row').style.display = 'none';
+  document.querySelectorAll('.field-err').forEach(function(e) { e.classList.remove('show'); });
+  document.querySelectorAll('input').forEach(function(e) { e.classList.remove('error'); });
+  document.getElementById('fait_le').value = new Date().toISOString().split('T')[0];
+  if (!document.getElementById('fait_a').value) {
+    document.getElementById('fait_a').value = 'Dakar';
+  }
+  document.getElementById('success-panel').style.display = 'none';
+  document.getElementById('progress').style.display = 'flex';
+  for (var i = 1; i <= 4; i++) {
+    var c = document.getElementById('card-' + i);
+    if (c) { c.style.display = ''; c.classList.remove('active'); }
+  }
+  document.getElementById('btn-submit').disabled = false;
+  showStep(1);
+}
+
+// ── Signature canvas ──
+var sigCanvas, sigCtx, sigDrawing = false, sigEmpty = true, sigInited = false;
+
+function initSig() {
+  sigCanvas = document.getElementById('sig-canvas');
+  if (!sigCanvas || sigInited) return;
+
+  // Fixer les vraies dimensions pixel du canvas
+  var DPR = window.devicePixelRatio || 1;
+  var W = sigCanvas.offsetWidth || sigCanvas.parentElement.offsetWidth || 600;
+  var H = 150;
+  sigCanvas.width  = W * DPR;
+  sigCanvas.height = H * DPR;
+
+  sigCtx = sigCanvas.getContext('2d');
+  sigCtx.scale(DPR, DPR);
+  sigCtx.strokeStyle = '#111';
+  sigCtx.lineWidth   = 2.2;
+  sigCtx.lineCap     = 'round';
+  sigCtx.lineJoin    = 'round';
+
+  function pos(e) {
+    var r = sigCanvas.getBoundingClientRect();
+    var src = e.touches ? e.touches[0] : e;
+    return { x: (src.clientX - r.left), y: (src.clientY - r.top) };
+  }
+
+  function onStart(e) {
+    sigDrawing = true;
+    var p = pos(e);
+    sigCtx.beginPath();
+    sigCtx.moveTo(p.x, p.y);
+    hideHint();
+  }
+  function onMove(e) {
+    if (!sigDrawing) return;
+    var p = pos(e);
+    sigCtx.lineTo(p.x, p.y);
+    sigCtx.stroke();
+  }
+  function onEnd() { sigDrawing = false; }
+
+  sigCanvas.addEventListener('mousedown',  onStart);
+  sigCanvas.addEventListener('mousemove',  onMove);
+  sigCanvas.addEventListener('mouseup',    onEnd);
+  sigCanvas.addEventListener('mouseleave', onEnd);
+  sigCanvas.addEventListener('touchstart', function(e) { e.preventDefault(); onStart(e); }, { passive: false });
+  sigCanvas.addEventListener('touchmove',  function(e) { e.preventDefault(); onMove(e);  }, { passive: false });
+  sigCanvas.addEventListener('touchend',   onEnd);
+  sigInited = true;
+}
+
+function hideHint() {
+  sigEmpty = false;
+  var h = document.getElementById('sig-hint');
+  if (h) h.style.display = 'none';
+  var b = document.getElementById('sig-clear-btn');
+  if (b) b.style.display = '';
+}
+
+function clearSig() {
+  if (!sigCtx) return;
+  sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+  sigEmpty = true;
+  var h = document.getElementById('sig-hint');
+  if (h) h.style.display = '';
+  var b = document.getElementById('sig-clear-btn');
+  if (b) b.style.display = 'none';
+}
+
+function getSigData() {
+  if (!sigCanvas || sigEmpty) return null;
+  return sigCanvas.toDataURL('image/png');
+}
+
+// Init signature quand l'étape 4 devient visible
+var origShowStep = showStep;
+showStep = function(n) {
+  origShowStep(n);
+  if (n === 4) setTimeout(initSig, 80);
+};
+
+// ── Reset signature dans newForm ──
+var origNewForm = newForm;
+newForm = function() {
+  origNewForm();
+  clearSig();
+  clearCni();
+  sigInited = false;
+  sigEmpty = true;
+  var h = document.getElementById('sig-hint');
+  if (h) h.style.display = '';
+  var b = document.getElementById('sig-clear-btn');
+  if (b) b.style.display = 'none';
+};
+
+// Init
+document.getElementById('fait_le').value = new Date().toISOString().split('T')[0];
+if (!document.getElementById('fait_a').value) {
+  document.getElementById('fait_a').value = 'Dakar';
+}
+
+// ════════════════════════════════════════════════════════
+// ── MODE CHOOSER & OCR ──────────────────────────────────
+// ════════════════════════════════════════════════════════
+window.ocrMode  = false;
+window.ocrFiles = [];
+var ocrDone     = false;
+
+function selectMode(mode) {
+  window.ocrMode = (mode === 'ocr');
+  document.getElementById('mc-manual').classList.toggle('selected', !window.ocrMode);
+  document.getElementById('mc-ocr').classList.toggle('selected', window.ocrMode);
+  document.getElementById('ocr-upload-zone').style.display = window.ocrMode ? 'block' : 'none';
+}
+
+function onOcrFileChange(input) {
+  addOcrFiles(Array.from(input.files));
+}
+
+function onOcrDrop(e) {
+  e.preventDefault();
+  document.getElementById('ocr-zone').classList.remove('drag');
+  addOcrFiles(Array.from(e.dataTransfer.files));
+}
+
+function addOcrFiles(files) {
+  window.ocrFiles = window.ocrFiles.concat(files);
+  renderFileList();
+  document.getElementById('ocr-label-txt').textContent =
+    window.ocrFiles.length + ' fichier(s) sélectionné(s)';
+}
+
+function renderFileList() {
+  var ul = document.getElementById('ocr-file-list');
+  ul.innerHTML = '';
+  window.ocrFiles.forEach(function(f, i) {
+    var li = document.createElement('li');
+    li.innerHTML = '📄 ' + f.name +
+      ' <button type="button" onclick="removeOcrFile(' + i + ')" style="margin-left:8px;background:none;border:none;color:var(--gray-400);cursor:pointer;font-size:11px;">✕</button>';
+    ul.appendChild(li);
+  });
+}
+
+function removeOcrFile(i) {
+  window.ocrFiles.splice(i, 1);
+  renderFileList();
+  if (!window.ocrFiles.length)
+    document.getElementById('ocr-label-txt').textContent = 'Cliquez ou glissez la CNI / le passeport (recto + verso)';
+}
+
+function resetOcr() {
+  window.ocrFiles = [];
+  ocrDone = false;
+  renderFileList();
+  document.getElementById('ocr-label-txt').textContent = 'Cliquez ou glissez la CNI / le passeport (recto + verso)';
+  document.getElementById('ocr-result').style.display = 'none';
+  document.getElementById('ocr-zone').style.display  = 'flex';
+  var dbg = document.getElementById('ocr-debug');
+  if (dbg) dbg.style.display = 'none';
+  // Vider et désurligner les champs remplis par OCR
+  ['prenom_nom','date_naissance','lieu_naissance','numero_piece',
+   'date_delivrance','date_expiration','adresse','profession'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.value = ''; el.style.background = ''; }
+  });
+}
+
+function toggleOcrDebug() {
+  var dbg = document.getElementById('ocr-debug');
+  if (dbg) dbg.style.display = dbg.style.display === 'none' ? 'block' : 'none';
+}
+
+async function startForm() {
+  var phone = (document.getElementById('phone-client').value || '').trim();
+  if (window.ocrMode && !window.ocrFiles.length) {
+    toast('Veuillez uploader au moins une image de la pièce d\'identité', 'error');
+    return;
+  }
+  var btn = document.getElementById('btn-start-form');
+  btn.disabled = true;
+  btn.textContent = 'Traitement…';
+
+  try {
+    // ── OCR call ────────────────────────────────────────
+    if (window.ocrMode) {
+      document.getElementById('loader').classList.add('show');
+      document.getElementById('loader').querySelector('.loader-text').textContent = 'Lecture de la pièce d\'identité…';
+      var fd = new FormData();
+      window.ocrFiles.forEach(function(f, i) { fd.append('file_' + i, f); });
+      var resp = await fetch('/ocr', { method: 'POST', body: fd });
+      var json = await resp.json();
+      document.getElementById('loader').classList.remove('show');
+      if (!resp.ok || !json.success) {
+        toast('Erreur OCR : ' + (json.error || 'Impossible de lire la pièce'), 'error');
+        btn.disabled = false; btn.textContent = 'Commencer le formulaire';
+        return;
+      }
+      // ── Remplissage des champs ──────────────────────────────────────────
+      var f = json.fields || {};
+
+      function toInputDate(ddmmyyyy) {
+        if (!ddmmyyyy) return '';
+        var p = ddmmyyyy.split('/');
+        return p.length === 3 ? p[2] + '-' + p[1] + '-' + p[0] : '';
+      }
+
+      // Champs texte
+      var textFields = ['prenom_nom','lieu_naissance','numero_piece','adresse','profession'];
+      textFields.forEach(function(id) {
+        if (f[id]) {
+          var el = document.getElementById(id);
+          if (el) {
+            el.value = f[id];
+            el.style.background = '#fff9f0';  // léger surlignage orange
+          }
+        }
+      });
+      // Dates
+      var dateFields = { date_naissance: f.date_naissance,
+                         date_delivrance: f.date_delivrance,
+                         date_expiration: f.date_expiration };
+      Object.keys(dateFields).forEach(function(id) {
+        var val = toInputDate(dateFields[id]);
+        if (val) {
+          var el = document.getElementById(id);
+          if (el) { el.value = val; el.style.background = '#fff9f0'; }
+        }
+      });
+
+      var filled = Object.values(f).filter(Boolean).length;
+      document.getElementById('ocr-result').style.display = 'flex';
+
+      if (filled > 0) {
+        document.getElementById('ocr-result-txt').textContent =
+          filled + ' champ(s) rempli(s) automatiquement — vérifiez et complétez si besoin';
+      } else {
+        // Aucun champ reconnu → montrer le texte brut pour aider l'utilisateur
+        document.getElementById('ocr-result-txt').innerHTML =
+          '⚠️ Aucun champ reconnu automatiquement — remplissez manuellement' +
+          (json.raw_text
+            ? ' <button type="button" onclick="toggleOcrDebug()" style="margin-left:8px;font-size:11px;color:var(--gray-400);background:none;border:1px solid var(--gray-200);border-radius:5px;padding:2px 8px;cursor:pointer;">Voir texte lu</button>'
+            : '');
+        if (json.raw_text) {
+          // Boîte de debug avec le texte brut
+          var dbg = document.getElementById('ocr-debug');
+          if (!dbg) {
+            dbg = document.createElement('div');
+            dbg.id = 'ocr-debug';
+            dbg.style.cssText = 'display:none;margin-top:8px;background:#f8f8f8;border:1px solid #ddd;border-radius:6px;padding:10px;font-size:11px;font-family:monospace;white-space:pre-wrap;color:#333;max-height:200px;overflow:auto;';
+            document.getElementById('ocr-result').parentNode.insertBefore(dbg, document.getElementById('ocr-result').nextSibling);
+          }
+          dbg.textContent = json.raw_text;
+        }
+      }
+      ocrDone = true;
+    }
+
+    // ── Pre-fill phone ───────────────────────────────────
+    if (phone) {
+      var telEl = document.getElementById('telephone_domicile');
+      if (telEl && !telEl.value) telEl.value = phone;
+      var omEl = document.getElementById('numero_orange_money');
+      if (omEl && !omEl.value) omEl.value = phone;
+    }
+
+    // ── Show form ────────────────────────────────────────
+    document.getElementById('screen-mode').style.display = 'none';
+    document.getElementById('screen-form').style.display = 'block';
+    showStep(1);
+
+  } catch(e) {
+    document.getElementById('loader').classList.remove('show');
+    toast('Erreur : ' + e.message, 'error');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Commencer le formulaire';
+  }
+}
+
+// ── Masquer upload CNI en mode OCR (step 4) ──────────────────────────────────
+var _origShowStep = showStep;
+showStep = function(n) {
+  _origShowStep(n);
+  if (n === 4) {
+    var sec = document.getElementById('cni-upload-section');
+    if (sec) sec.style.display = window.ocrMode ? 'none' : '';
+  }
+};
+
+// ── newForm : retour à l'écran de mode ────────────────────────────────────────
+var _origNewFormMode = newForm;
+newForm = function() {
+  _origNewFormMode();
+  window.ocrMode  = false;
+  window.ocrFiles = [];
+  ocrDone = false;
+  document.getElementById('mc-manual').classList.add('selected');
+  document.getElementById('mc-ocr').classList.remove('selected');
+  document.getElementById('ocr-upload-zone').style.display = 'none';
+  document.getElementById('ocr-result').style.display = 'none';
+  document.getElementById('ocr-file-list').innerHTML = '';
+  document.getElementById('phone-client').value = '';
+  document.getElementById('ocr-label-txt').textContent = 'Cliquez ou glissez la CNI / le passeport (recto + verso)';
+  document.getElementById('screen-form').style.display = 'none';
+  document.getElementById('screen-mode').style.display = 'block';
+};
+
+// Ouvre le sélecteur de fichier au clic sur la zone (sauf label/input)
+document.getElementById('ocr-zone').addEventListener('click', function(e) {
+  if (e.target.tagName !== 'BUTTON' && e.target.tagName !== 'INPUT') {
+    document.getElementById('ocr-file-input').click();
+  }
+});
+</script>
+<footer style="margin-top:40px;padding:20px;text-align:center;color:var(--gray-400);font-size:12px;border-top:1px solid var(--gray-200);background:#fff;">
+  © Orange Money Sénégal
+</footer>
+</body>
+</html>

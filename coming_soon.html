@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ service.title }} — Bientôt disponible</title>
+<style>
+:root {
+  --orange:#ff6600;
+  --orange-dark:#d95500;
+  --orange-soft:#fff3ea;
+  --ink:#2c2c2a;
+  --muted:#77756f;
+  --line:#eee9e3;
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+body {
+  min-height:100vh;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  color:var(--ink);
+  background:#f8f8f7;
+  display:flex;
+  flex-direction:column;
+}
+.topbar {
+  height:58px;
+  padding:0 30px;
+  display:flex;
+  align-items:center;
+  gap:13px;
+  color:#fff;
+  background:linear-gradient(135deg,#ff7a00,var(--orange-dark));
+  box-shadow:0 2px 14px rgba(190,67,0,.25);
+}
+.logo { font-size:22px; font-weight:900; letter-spacing:-.6px; }
+.separator { width:1px; height:25px; background:rgba(255,255,255,.3); }
+.product { font-size:12px; font-weight:600; color:rgba(255,255,255,.9); }
+.topbar-right { margin-left:auto; display:flex; align-items:center; gap:12px; }
+.user { font-size:11px; color:rgba(255,255,255,.9); }
+.logout {
+  color:#fff; text-decoration:none; font-size:11px; font-weight:800;
+  border:1px solid rgba(255,255,255,.35); border-radius:20px; padding:5px 11px;
+}
+.page {
+  width:min(920px,calc(100% - 40px));
+  margin:auto;
+  padding:54px 0 70px;
+}
+.back {
+  display:inline-flex; align-items:center; gap:7px;
+  color:var(--muted); text-decoration:none; font-size:12px; font-weight:700;
+  margin-bottom:24px;
+}
+.back:hover { color:var(--orange); }
+.card {
+  position:relative; overflow:hidden; text-align:center;
+  background:#fff; border:1px solid var(--line); border-radius:24px;
+  padding:58px 30px 48px;
+  box-shadow:0 10px 34px rgba(48,38,25,.08);
+}
+.card::before {
+  content:""; position:absolute; left:0; right:0; top:0; height:5px;
+  background:linear-gradient(90deg,#ff8a00,#ff6600,#d95500);
+}
+.glow {
+  position:absolute; width:250px; height:250px; border-radius:50%;
+  background:var(--orange-soft); filter:blur(2px); top:-145px; left:calc(50% - 125px);
+}
+.icon {
+  position:relative; z-index:1; width:82px; height:82px; margin:0 auto 24px;
+  display:flex; align-items:center; justify-content:center;
+  border-radius:23px; font-size:37px;
+  background:linear-gradient(135deg,#ff7a00,#e35400);
+  box-shadow:0 10px 22px rgba(255,102,0,.28);
+}
+.eyebrow {
+  display:inline-flex; align-items:center; gap:7px; margin-bottom:16px;
+  color:#c75b16; background:#fff2e8; border:1px solid #ffd1b0;
+  border-radius:30px; padding:6px 13px; font-size:10px; font-weight:900;
+  letter-spacing:.7px; text-transform:uppercase;
+}
+.eyebrow::before {
+  content:""; width:7px; height:7px; border-radius:50%; background:#ff8a3d;
+  box-shadow:0 0 0 4px rgba(255,138,61,.15);
+}
+h1 { font-size:clamp(24px,4vw,36px); line-height:1.15; letter-spacing:-.8px; margin-bottom:13px; }
+.lead { max-width:530px; margin:0 auto; color:var(--muted); font-size:15px; line-height:1.65; }
+.chips { display:flex; justify-content:center; flex-wrap:wrap; gap:9px; margin:27px 0 32px; }
+.chip {
+  border:1px solid var(--line); border-radius:30px; padding:7px 12px;
+  color:#6e6c66; background:#fcfbfa; font-size:11px; font-weight:700;
+}
+.home-btn {
+  display:inline-flex; align-items:center; gap:8px; color:#fff; text-decoration:none;
+  background:linear-gradient(135deg,#ff7600,#e55800); border-radius:10px;
+  padding:12px 20px; font-size:12px; font-weight:900;
+  box-shadow:0 6px 16px rgba(255,102,0,.25);
+  transition:transform .15s,box-shadow .15s;
+}
+.home-btn:hover { transform:translateY(-2px); box-shadow:0 9px 20px rgba(255,102,0,.32); }
+.note { margin-top:18px; color:#a19f99; font-size:11px; }
+@media (max-width:600px) {
+  .topbar { padding:0 17px; }
+  .product { display:none; }
+  .user { display:none; }
+  .page { width:calc(100% - 24px); padding-top:30px; }
+  .card { padding:45px 19px 38px; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="logo">orange</div>
+  <div class="separator"></div>
+  <div class="product">Finances Mobiles Sénégal</div>
+  <div class="topbar-right">
+    <div class="user">{{ user['full_name'] or user['username'] }}</div>
+    <a href="{{ url_for('logout') }}" class="logout">Déconnexion</a>
+  </div>
+</header>
+<main class="page">
+  <a href="{{ url_for('home') }}" class="back">← &nbsp;Retour aux services</a>
+  <section class="card">
+    <div class="glow"></div>
+    <div class="icon">{{ service.icon }}</div>
+    <div class="eyebrow">En cours de développement</div>
+    <h1>{{ service.title }}</h1>
+    <p class="lead">Ce service est actuellement en préparation pour vous offrir une expérience simple, rapide et fiable.</p>
+    <div class="chips">
+      <span class="chip">Bientôt disponible</span>
+      <span class="chip">{{ service.description }}</span>
+    </div>
+    <a href="{{ url_for('index') }}" class="home-btn">📋 &nbsp;Générer un formulaire OM</a>
+    <p class="note">Pour l’instant, le service de génération de formulaires est disponible.</p>
+  </section>
+</main>
+</body>
+</html>
