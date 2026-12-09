@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Suivi Cas DOM — Orange Money</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='dom_cases.css') }}">
+</head>
+<body class="dom-page">
+<header class="dom-topbar">
+  <a class="dom-logo" href="{{ url_for('home') }}" style="text-decoration:none">orange</a>
+  <div class="dom-divider"></div>
+  <div class="dom-brand">Finances Mobiles Sénégal · Suivi Cas DOM</div>
+  <div class="dom-top-actions">
+    <span class="dom-user">{{ user['full_name'] or user['username'] }}</span>
+    <button class="dom-icon-btn" id="theme-toggle" type="button" title="Changer le thème"><span class="theme-mark" aria-hidden="true"></span><span>Thème</span></button>
+    <a class="dom-top-link" href="{{ url_for('home') }}">Accueil</a>
+  </div>
+</header>
+
+<main class="dom-shell" id="dom-app"
+  data-preview-url="{{ url_for('suivi_cas_dom_preview') }}"
+  data-import-url="{{ url_for('suivi_cas_dom_import') }}"
+  data-undo-url="{{ url_for('suivi_cas_dom_undo') }}"
+  data-settings-url="{{ url_for('suivi_cas_dom_settings') }}"
+  data-cases-url="{{ url_for('suivi_cas_dom_cases') }}"
+  data-detail-url="{{ url_for('suivi_cas_dom_case_detail', case_id='__CASE_ID__') }}"
+  data-export-url="{{ url_for('suivi_cas_dom_export') }}"
+  data-home-url="{{ url_for('home') }}">
+  <section class="dom-heading">
+    <div>
+      <div class="dom-kicker">Pilotage opérationnel · DOM_BO</div>
+      <h1>Suivi Cas DOM</h1>
+      <p>Suivez chaque jour les entrées, clôtures, réouvertures et délais de traitement.</p>
+    </div>
+    <div class="dom-heading-side">
+      <div class="dom-last-export" id="last-export">
+        {% if dashboard.latest_export %}
+          Dernier export : {{ dashboard.latest_export[:16].replace('T',' ') }}
+        {% else %}
+          Aucun export importé
+        {% endif %}
+      </div>
+      <div class="dom-actions">
+        {% if dashboard.has_import %}
+        <a class="dom-btn" href="{{ url_for('suivi_cas_dom_kpi_png') }}">↓ KPI PNG</a>
+        <a class="dom-btn" href="{{ url_for('suivi_cas_dom_kpi_xlsx') }}">↓ KPI Excel</a>
+        <button class="dom-btn" id="copy-kpi" type="button">⧉ Copier le tableau</button>
+        <button class="dom-btn dom-btn-danger" id="undo-import" type="button">↶ Annuler dernier import</button>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <section class="dom-upload" id="drop-zone">
+    <div class="dom-upload-left">
+      <div class="dom-upload-icon">⇧</div>
+      <div class="dom-upload-copy">
+        <strong>Importer l’export quotidien DOM_BO</strong>
+        <span>Glissez le fichier ici ou choisissez un fichier .xlsx · La date de l’export est lue dans son nom.</span>
+        <span class="dom-file-name" id="selected-file"></span>
+      </div>
+    </div>
+    <div class="dom-actions">
+      <input id="dom-file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+      <button class="dom-btn dom-btn-primary" id="choose-file" type="button">Choisir un fichier</button>
+    </div>
+  </section>
+
+  {% if dashboard.has_import %}
+  <section class="dom-kpis" id="official-kpis" aria-label="Indicateurs officiels"></section>
+  <div class="dom-import-summary" id="activity-summary"></div>
+  {% endif %}
+
+  {% if not dashboard.has_import %}
+  <section class="dom-empty">
+        <div class="dom-empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5m0 14h17"/><path d="m7 15 4-4 3 2 6-7"/></svg></div>
+    <h2>Importez votre premier export DOM_BO</h2>
+    <p>Le tableau de bord calculera automatiquement le stock ouvert, les cas du jour, le backlog, le temps de cycle et l’évolution des dossiers.</p>
+    <button class="dom-btn dom-btn-primary" id="empty-choose-file" type="button">Sélectionner un export Excel</button>
+    <div class="dom-footer-note">Votre premier import initialise l’historique ; aucune clôture n’est calculée sans import précédent.</div>
+  </section>
+  {% else %}
+  <nav class="dom-tabs" aria-label="Sections du suivi DOM">
+    <button class="dom-tab active" data-tab="overview">Vue générale</button>
+    <button class="dom-tab" data-tab="open">Cas ouverts</button>
+    <button class="dom-tab" data-tab="closed">Cas clôturés</button>
+    <button class="dom-tab" data-tab="imports">Historique des imports</button>
+    <button class="dom-tab" data-tab="settings">Réglages</button>
+  </nav>
+
+  <section class="dom-panel active" id="panel-overview">
+    <div class="dom-grid">
+      <article class="dom-card span-7">
+        <div class="dom-card-head">
+          <div><div class="dom-card-title">Évolution du stock et du backlog</div><div class="dom-card-sub">Cas ouverts et cas ouverts depuis au moins 24 heures</div></div>
+          <div class="dom-filter-pills" id="trend-range">
+            <button data-days="7">7 j</button><button data-days="30" class="active">30 j</button><button data-days="0">Tout</button>
+          </div>
+        </div>
+        <div class="dom-chart" id="trend-chart"></div>
+        <div class="dom-legend"><span><i style="background:#ff7900"></i>En instance</span><span><i style="background:#3478d4"></i>Backlog + 24H</span></div>
+      </article>
+      <article class="dom-card span-5">
+        <div class="dom-card-head"><div><div class="dom-card-title">Temps de cycle</div><div class="dom-card-sub">Part des cas clôturés dans le délai cible</div></div></div>
+        <div class="dom-chart" id="cycle-chart"></div>
+        <div class="dom-mini-grid">
+          <div class="dom-mini-stat"><span>Délai cible</span><strong id="target-summary">24 h</strong></div>
+          <div class="dom-mini-stat"><span>Durée moyenne avant clôture</span><strong id="avg-treatment">—</strong></div>
+        </div>
+      </article>
+      <article class="dom-card span-6">
+        <div class="dom-card-head"><div><div class="dom-card-title">Pyramide des âges du stock</div><div class="dom-card-sub">Répartition marchand / hors marchand</div></div></div>
+        <div class="dom-chart" id="age-chart"></div>
+        <div class="dom-legend"><span><i style="background:#ff7900"></i>Marchand</span><span><i style="background:#9ca3af"></i>Hors marchand</span></div>
+      </article>
+      <article class="dom-card span-6">
+        <div class="dom-card-head"><div><div class="dom-card-title">Entrants vs clôturés</div><div class="dom-card-sub">Volume par export quotidien</div></div></div>
+        <div class="dom-chart" id="flow-chart"></div>
+        <div class="dom-legend"><span><i style="background:#ff7900"></i>Entrants</span><span><i style="background:#18a875"></i>Clôturés</span><span><i style="background:#7b61d1"></i>Réouvertures</span></div>
+      </article>
+      <article class="dom-card span-7">
+        <div class="dom-card-head"><div><div class="dom-card-title">Top 10 des motifs</div><div class="dom-card-sub">Avec le nombre de cas de plus de 24 heures</div></div></div>
+        <div class="dom-chart" id="motif-chart"></div>
+      </article>
+      <article class="dom-card span-5">
+        <div class="dom-card-head"><div><div class="dom-card-title">Répartition par Type Offre</div><div class="dom-card-sub">Top 10 et autres offres</div></div></div>
+        <div class="dom-chart" id="offer-chart"></div>
+      </article>
+      <article class="dom-card span-4">
+        <div class="dom-card-head"><div><div class="dom-card-title">Catégories</div><div class="dom-card-sub">Premier élément du titre du case</div></div></div>
+        <div class="dom-chart" id="category-chart"></div>
+      </article>
+      <article class="dom-card span-4">
+        <div class="dom-card-head"><div><div class="dom-card-title">Complexité</div><div class="dom-card-sub">Cas actuellement ouverts</div></div></div>
+        <div class="dom-chart" id="complexity-chart"></div>
+      </article>
+      <article class="dom-card span-4">
+        <div class="dom-card-head"><div><div class="dom-card-title">Top marchands / partenaires</div><div class="dom-card-sub">Régime fiscal lorsqu’il est renseigné</div></div></div>
+        <div class="dom-chart" id="partner-chart"></div>
+      </article>
+      <article class="dom-card span-7">
+        <div class="dom-card-head"><div><div class="dom-card-title">Heures de création des cas</div><div class="dom-card-sub">Carte de chaleur · jour de la semaine et heure</div></div></div>
+        <div class="dom-chart" id="heat-chart"></div>
+      </article>
+      <article class="dom-card span-5">
+        <div class="dom-card-head"><div><div class="dom-card-title">Clôtures par dernier intervenant</div><div class="dom-card-sub">Attribution approximative, compte système exclu</div></div></div>
+        <div class="dom-chart" id="agent-chart"></div>
+        <div class="dom-callout">Les clôtures sont estimées à la date du nouvel export.</div>
+      </article>
+      <article class="dom-card span-12">
+        <div class="dom-card-head"><div><div class="dom-card-title">Autres indicateurs de suivi</div><div class="dom-card-sub">Âge et mouvements de votre stock de cas</div></div></div>
+        <div class="dom-mini-grid" id="extra-kpis"></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="dom-panel" id="panel-open">
+    <div class="dom-card">
+      <div class="dom-card-head"><div><div class="dom-card-title">Cas ouverts</div><div class="dom-card-sub">Recherche dans le numéro, le numéro appelant et la description · 50 cas par page</div></div><a class="dom-btn" id="export-open" href="{{ url_for('suivi_cas_dom_export') }}?kind=open">↓ Export Excel filtré</a></div>
+      <div class="dom-toolbar">
+        <input type="search" id="filter-q" placeholder="Rechercher un case, téléphone, description…">
+        <select id="filter-motif"><option value="">Tous les motifs</option></select>
+        <select id="filter-offer"><option value="">Tous les types d’offre</option></select>
+        <select id="filter-merchant"><option value="">Marchand et hors marchand</option><option value="merchant">Marchand</option><option value="nonmerchant">Hors marchand</option></select>
+        <select id="filter-age"><option value="">Tous les âges</option><option value="lt24">&lt; 24 h</option><option value="24-48">24–48 h</option><option value="48-72">48–72 h</option><option value="3-7">3–7 j</option><option value="7-30">7–30 j</option><option value="gt30">&gt; 30 j</option></select>
+        <select id="filter-complexity"><option value="">Toutes les complexités</option></select>
+        <select id="filter-category"><option value="">Toutes les catégories</option></select>
+      </div>
+      <div class="dom-table-wrap"><table class="dom-table"><thead><tr>
+        <th data-sort="case_id">Numéro du case</th><th data-sort="created_at">Créé le</th><th data-sort="age_hours">Âge</th><th data-sort="category">Catégorie</th><th data-sort="motif">Motif</th><th data-sort="offer_type">Type Offre</th><th data-sort="is_merchant">Marchand</th><th data-sort="complexity">Complexité</th><th data-sort="caller_number">Numéro appelant</th><th data-sort="tax_regime">Régime fiscal</th><th data-sort="modified_by">Modifié par</th><th data-sort="modified_at">Modifié le</th>
+      </tr></thead><tbody id="cases-body"><tr><td colspan="12" class="dom-loading">Chargement des cas…</td></tr></tbody></table></div>
+      <div class="dom-pagination"><span id="cases-count">—</span><div class="dom-pager"><button class="dom-btn" id="page-prev">← Précédent</button><span id="page-label" style="align-self:center">1 / 1</span><button class="dom-btn" id="page-next">Suivant →</button></div></div>
+    </div>
+  </section>
+
+  <section class="dom-panel" id="panel-closed">
+    <div class="dom-card">
+      <div class="dom-card-head"><div><div class="dom-card-title">Cas clôturés</div><div class="dom-card-sub">La date de clôture est estimée au moment de l’export où le cas a disparu.</div></div><a class="dom-btn" id="export-closed" href="{{ url_for('suivi_cas_dom_export') }}?kind=closed">↓ Export Excel filtré</a></div>
+      <div class="dom-toolbar"><input type="search" id="closed-q" placeholder="Rechercher un case, téléphone, description…"><select id="closed-motif"><option value="">Tous les motifs</option></select><select id="closed-offer"><option value="">Tous les types d’offre</option></select><select id="closed-merchant"><option value="">Marchand et hors marchand</option><option value="merchant">Marchand</option><option value="nonmerchant">Hors marchand</option></select><select id="closed-age"><option value="">Toutes les durées</option><option value="lt24">&lt; 24 h</option><option value="24-48">24–48 h</option><option value="48-72">48–72 h</option><option value="3-7">3–7 j</option><option value="7-30">7–30 j</option><option value="gt30">&gt; 30 j</option></select><select id="closed-complexity"><option value="">Toutes les complexités</option></select><select id="closed-category"><option value="">Toutes les catégories</option></select></div>
+      <div class="dom-table-wrap"><table class="dom-table"><thead><tr><th data-sort="case_id">Numéro du case</th><th data-sort="created_at">Créé le</th><th data-sort="closed_at">Clôture estimée</th><th data-sort="close_duration_hours">Durée</th><th data-sort="category">Catégorie</th><th data-sort="motif">Motif</th><th data-sort="offer_type">Type Offre</th><th data-sort="is_merchant">Marchand</th><th data-sort="complexity">Complexité</th><th data-sort="caller_number">Numéro appelant</th><th data-sort="tax_regime">Régime fiscal</th><th data-sort="modified_by">Dernier intervenant</th></tr></thead><tbody id="closed-body"><tr><td colspan="12" class="dom-loading">Chargement des cas clôturés…</td></tr></tbody></table></div>
+      <div class="dom-pagination"><span id="closed-count">—</span><div class="dom-pager"><button class="dom-btn" id="closed-prev">← Précédent</button><span id="closed-page-label" style="align-self:center">1 / 1</span><button class="dom-btn" id="closed-next">Suivant →</button></div></div>
+    </div>
+  </section>
+
+  <section class="dom-panel" id="panel-imports">
+    <div class="dom-card">
+      <div class="dom-card-head"><div><div class="dom-card-title">Historique des imports</div><div class="dom-card-sub">Chaque export correspond à une photo quotidienne des cas ouverts.</div></div><button class="dom-btn dom-btn-danger" id="undo-import-history">↶ Annuler le dernier import</button></div>
+      <div class="dom-table-wrap"><table class="dom-table"><thead><tr><th>Date de l’export</th><th>Nom du fichier</th><th>Cas uniques</th><th>Entrants</th><th>Clôturés</th><th>Réouverts</th><th>Cas actifs</th><th>Importé par</th></tr></thead><tbody id="imports-body"></tbody></table></div>
+    </div>
+  </section>
+
+  <section class="dom-panel" id="panel-settings">
+    <div class="dom-settings-grid">
+      <div class="dom-setting-card">
+        <h3>Délai cible du temps de cycle</h3>
+        <p>Un cas clôturé dans ce délai est compté dans le taux de cycle.</p>
+        <label for="cycle-hours" style="display:block;font-size:10px;font-weight:800;margin-bottom:6px">Délai cible (heures)</label>
+        <input class="dom-setting-control" id="cycle-hours" type="number" min="0.1" max="720" step="0.5" value="{{ dashboard.settings.cycle_target_hours }}">
+      </div>
+      <div class="dom-setting-card">
+        <h3>Offres considérées comme marchandes</h3>
+        <p>Par défaut, toutes les offres dont le nom contient « MARCHAND » sont cochées.</p>
+        <div class="dom-offers-list" id="merchant-offers"></div>
+      </div>
+    </div>
+    <div style="margin-top:12px;display:flex;justify-content:flex-end"><button class="dom-btn dom-btn-primary" id="save-settings">Enregistrer les réglages</button></div>
+  </section>
+  {% endif %}
+</main>
+
+<div class="dom-modal-backdrop" id="preview-modal">
+  <section class="dom-modal" role="dialog" aria-modal="true" aria-labelledby="preview-title">
+    <div class="dom-modal-head"><h2 id="preview-title">Confirmer l’import DOM_BO</h2><button class="dom-modal-close" data-close="preview-modal" aria-label="Fermer">×</button></div>
+    <div class="dom-modal-body">
+      <div id="preview-error" hidden></div>
+      <div id="preview-content">
+        <div class="dom-callout" id="preview-file-label"></div>
+        <label for="exported-at" style="display:block;margin:13px 0 5px;font-size:10px;font-weight:850">Date et heure de l’export (heure de Dakar)</label>
+        <input class="dom-setting-control" id="exported-at" type="datetime-local" step="1">
+        <div class="dom-import-summary" id="preview-stats"></div>
+        <div id="preview-warning" hidden></div>
+        <p style="font-size:10px;color:var(--dom-muted);margin:10px 0">Les cas absents de l’export précédent seront clôturés à cette date. Le fichier ne sera enregistré qu’après confirmation.</p>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:15px"><button class="dom-btn" data-close="preview-modal">Annuler</button><button class="dom-btn dom-btn-primary" id="confirm-import">Confirmer l’import</button></div>
+    </div>
+  </section>
+</div>
+
+<div class="dom-modal-backdrop" id="case-modal">
+  <section class="dom-modal wide" role="dialog" aria-modal="true" aria-labelledby="case-title">
+    <div class="dom-modal-head"><h2 id="case-title">Fiche du cas</h2><button class="dom-modal-close" data-close="case-modal" aria-label="Fermer">×</button></div>
+    <div class="dom-modal-body" id="case-detail-body"><div class="dom-loading">Chargement…</div></div>
+  </section>
+</div>
+
+<div class="dom-toast" id="toast"></div>
+<script id="dom-dashboard-data" type="application/json">{{ dashboard|tojson }}</script>
+<script src="{{ url_for('static', filename='dom_cases.js') }}" defer></script>
+</body>
+</html>

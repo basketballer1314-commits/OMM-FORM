@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orange Money — Services</title>
+<style>
+:root {
+  --orange: #FF6600;
+  --orange-dk: #D95500;
+  --orange-lt: #FFF3EA;
+  --orange-xlt: #FFF9F4;
+  --gray-50: #F8F8F7;
+  --gray-100: #F0EFEC;
+  --gray-200: #E2E1DC;
+  --gray-400: #9B9A94;
+  --gray-600: #5C5B57;
+  --gray-800: #2C2C2A;
+  --green: #1D9E75;
+  --green-lt: #E1F5EE;
+  --red: #E24B4A;
+  --red-lt: #FCEBEB;
+  --radius: 10px;
+  --radius-sm: 7px;
+  --shadow: 0 1px 3px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.07);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+  background: var(--gray-50);
+  color: var(--gray-800);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ── TOPBAR ── */
+.topbar {
+  background: linear-gradient(135deg, #FF7A00 0%, #D95500 100%);
+  padding: 0 28px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  box-shadow: 0 2px 12px rgba(200,60,0,.4);
+}
+.logo { font-size: 22px; font-weight: 900; color: #fff; letter-spacing: -0.5px; }
+.logo-sub { font-size: 9px; color: rgba(255,255,255,.8); line-height: 1.3; margin-top: 1px; }
+.topbar-sep { width: 1px; height: 28px; background: rgba(255,255,255,.3); margin: 0 4px; }
+.topbar-title { color: rgba(255,255,255,.95); font-size: 13px; font-weight: 600; }
+.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.badge {
+  background: rgba(255,255,255,.18);
+  border: 1px solid rgba(255,255,255,.3);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 20px;
+  transition: background .15s;
+}
+.badge:hover { background: rgba(255,255,255,.28); }
+
+/* ── HERO ── */
+.hero {
+  background: linear-gradient(135deg, #FF7A00 0%, #D95500 100%);
+  padding: 48px 28px 60px;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  width: 320px; height: 320px;
+  background: rgba(255,255,255,.07);
+  border-radius: 50%;
+  top: -80px; right: -60px;
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  width: 200px; height: 200px;
+  background: rgba(255,255,255,.05);
+  border-radius: 50%;
+  bottom: -60px; left: 60px;
+}
+.hero-inner { max-width: 860px; margin: 0 auto; position: relative; }
+.hero-greet { font-size: 13px; font-weight: 600; color: rgba(255,255,255,.8); margin-bottom: 6px; }
+.hero-title { font-size: 28px; font-weight: 900; color: #fff; letter-spacing: -.5px; margin-bottom: 8px; }
+.hero-sub { font-size: 14px; color: rgba(255,255,255,.82); max-width: 480px; line-height: 1.55; }
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.25);
+  color: #fff; font-size: 11px; font-weight: 700; padding: 4px 12px;
+  border-radius: 20px; margin-bottom: 16px; letter-spacing: .4px; text-transform: uppercase;
+}
+
+/* ── SERVICES ── */
+.services-section { max-width: 860px; margin: 0 auto; padding: 36px 20px 60px; }
+.section-label { font-size: 11px; font-weight: 800; color: var(--gray-400); text-transform: uppercase; letter-spacing: .8px; margin-bottom: 18px; }
+.services-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
+
+.service-card {
+  background: #fff;
+  border-radius: 14px;
+  border: 1.5px solid var(--gray-200);
+  padding: 28px 24px;
+  text-decoration: none;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: var(--shadow);
+  transition: transform .15s, box-shadow .15s, border-color .15s;
+  position: relative;
+  overflow: hidden;
+}
+.service-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, #FF7A00, #D95500);
+  opacity: 0;
+  transition: opacity .15s;
+}
+.service-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 28px rgba(0,0,0,.11);
+  border-color: rgba(255,102,0,.25);
+}
+.service-card:hover::before { opacity: 1; }
+.dom-service-card { border-color: #edb38d !important; background: linear-gradient(145deg,#fffefa,#fff8f1); }
+.dom-service-card::before { opacity: 1; background: #f47721; }
+.dom-service-card .service-icon-wrap { color: #fff; background: #f47721; box-shadow: none; border-radius: 11px; }
+.dom-service-card .service-title { color: #263b3b; }
+.dom-service-card .service-desc { color: #6d7f7d; }
+.dom-service-card .service-cta { color: #b94c12; }
+
+.service-icon-wrap {
+  width: 52px; height: 52px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #FF7A00, #D95500);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  box-shadow: 0 4px 14px rgba(255,102,0,.3);
+  flex-shrink: 0;
+}
+.service-title { font-size: 16px; font-weight: 800; color: var(--gray-800); margin-bottom: 4px; }
+.service-desc  { font-size: 12.5px; color: var(--gray-400); line-height: 1.5; flex: 1; }
+.service-cta {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12px; font-weight: 700; color: var(--orange);
+  margin-top: 4px;
+}
+.service-cta svg { transition: transform .15s; }
+.service-card:hover .service-cta svg { transform: translateX(3px); }
+
+/* ── ADMIN CARD ── */
+.admin-card {
+  background: linear-gradient(135deg, #1a1a1a, #2d2d2d);
+  border-color: rgba(255,255,255,.08);
+  color: #fff;
+}
+.admin-card .service-title, .admin-card .service-desc { color: rgba(255,255,255,.9); }
+.admin-card .service-desc { color: rgba(255,255,255,.55); }
+.admin-card .service-cta { color: #FF7A00; }
+.admin-card:hover { border-color: rgba(255,102,0,.35); }
+.admin-card .service-icon-wrap { background: linear-gradient(135deg, rgba(255,102,0,.8), rgba(200,60,0,.8)); }
+
+/* ── RESPONSIVE ── */
+html, body { overflow-x: hidden; }
+@media(max-width:768px) {
+  .topbar { padding: 0 12px; height: auto; min-height: 56px; flex-wrap: wrap; gap: 8px; padding-top: 8px; padding-bottom: 8px; }
+  .topbar-title, .topbar-sep { display: none; }
+  .topbar-right { margin-left: auto; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .hero { padding: 32px 16px 48px; }
+  .hero-title { font-size: 22px; }
+  .services-section { padding: 24px 14px 48px; }
+}
+
+/* ── FADE IN ── */
+@keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:none} }
+.service-card { animation: fadeUp .3s ease both; }
+.service-card:nth-child(2) { animation-delay: .06s; }
+.service-card:nth-child(3) { animation-delay: .12s; }
+.service-card:nth-child(4) { animation-delay: .18s; }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div style="display:flex;flex-direction:column;">
+    <div class="logo">orange</div>
+    <div class="logo-sub">Finances Mobiles Sénégal</div>
+  </div>
+  <div class="topbar-sep"></div>
+  <div class="topbar-title">Tableau de bord</div>
+  <div class="topbar-right">
+    {% if user['role'] == 'admin' %}
+    <a href="{{ url_for('admin_dashboard') }}" style="text-decoration:none;display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#1a1a1a,#2d2d2d);color:#fff;padding:10px 18px;border-radius:12px;font-size:13px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;box-shadow:0 4px 14px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF6600" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Espace Administrateur
+    </a>
+    {% endif %}
+    <a href="{{ url_for('change_password') }}" title="Modifier mon mot de passe" class="badge" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px;">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      Mot de passe
+    </a>
+    <div style="display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid rgba(255,255,255,.55);border-radius:12px;padding:6px 12px 6px 8px;box-shadow:0 4px 14px rgba(0,0,0,.18);">
+      <div style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#FF6600,#D95500);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;box-shadow:0 2px 6px rgba(255,102,0,.45);">
+        {{ (user['full_name'] or user['username'])[0]|upper }}
+      </div>
+      <div style="display:flex;flex-direction:column;line-height:1.15;">
+        <span style="font-size:13px;font-weight:800;color:#2C2C2A;">{{ user['full_name'] or user['username'] }}</span>
+        <span style="font-size:10px;font-weight:700;color:{{ '#FF6600' if user['role']=='admin' else '#5C5B57' }};letter-spacing:.6px;text-transform:uppercase;">{{ 'Administrateur' if user['role']=='admin' else 'Agent DEC' }}</span>
+      </div>
+    </div>
+    <a href="{{ url_for('logout') }}" class="badge" style="text-decoration:none;">Déconnexion</a>
+  </div>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">
+      <svg width="10" height="10" fill="#fff" viewBox="0 0 10 10"><circle cx="5" cy="5" r="5"/></svg>
+      Plateforme officielle
+    </div>
+    <div class="hero-greet">Bonjour, {{ user['full_name'] or user['username'] }} 👋</div>
+    <div class="hero-title">Que souhaitez-vous faire ?</div>
+    <div class="hero-sub">Sélectionnez un service ci-dessous pour commencer votre session de travail.</div>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<div class="services-section">
+  <div class="section-label">Services disponibles</div>
+  <div class="services-grid">
+
+    <!-- Formulaire OM -->
+    <a href="{{ url_for('index') }}" class="service-card">
+      <div class="service-icon-wrap">📋</div>
+      <div>
+        <div class="service-title">Générer formulaire OM</div>
+        <div class="service-desc">Créer et télécharger un formulaire de déplafonnement Orange Money au format PDF, avec ou sans scan CNI / passeport.</div>
+      </div>
+      <div class="service-cta">
+        Accéder
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+    </a>
+
+    <!-- Suivi Cas DOM -->
+    <a href="{{ url_for('suivi_cas_dom') }}" class="service-card dom-service-card" style="border-color:#ffb37a;">
+      <div class="service-icon-wrap" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5m0 14h16"/><path d="m7 15 4-4 3 2 5-7"/></svg></div>
+      <div>
+        <div class="service-title">Suivi Cas DOM</div>
+        <div class="service-desc">Importer les exports DOM_BO et suivre le stock, le backlog, les clôtures, les réouvertures et les délais.</div>
+      </div>
+      <div class="service-cta">
+        Ouvrir le suivi
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+    </a>
+
+    <!-- Retraitement rapport -->
+    <a href="{{ url_for('coming_soon', service='rapport') }}" class="service-card service-card-soon">
+      <div class="service-icon-wrap">📊</div>
+      <div>
+        <div class="service-title">Retraitement rapport transaction</div>
+        <div class="service-desc">Filtrer et anonymiser un export CSV / Excel de transactions pour ne conserver que les données du client ou partenaire concerné.</div>
+      </div>
+      <div class="service-cta">
+        Bientôt disponible
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+    </a>
+
+    <!-- Merchant Incident Dashboard -->
+    <a href="{{ url_for('coming_soon', service='merchant') }}" class="service-card service-card-soon" style="border-color:#ffb37a;">
+      <div class="service-icon-wrap">📈</div>
+      <div>
+        <div class="service-title">Merchant Incident Dashboard</div>
+        <div class="service-desc">Importer, classifier et piloter les réclamations avec suivi des cas actifs, nouveaux, clôturés, partenaires, marchands et tendances.</div>
+      </div>
+      <div class="service-cta">
+        Bientôt disponible
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+    </a>
+
+    {% if user['role'] == 'admin' %}
+    <!-- Admin -->
+    <a href="{{ url_for('admin_dashboard') }}" class="service-card admin-card">
+      <div class="service-icon-wrap">🛡️</div>
+      <div>
+        <div class="service-title">Espace Administrateur</div>
+        <div class="service-desc">Gérer les comptes agents, consulter les journaux d'activité et superviser les sessions actives.</div>
+      </div>
+      <div class="service-cta">
+        Accéder
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+    </a>
+    {% endif %}
+
+  </div>
+</div>
+
+<footer style="margin-top:0;padding:20px;text-align:center;color:var(--gray-400);font-size:12px;border-top:1px solid var(--gray-200);background:#fff;">
+  © Orange Money Sénégal
+</footer>
+</body>
+</html>
